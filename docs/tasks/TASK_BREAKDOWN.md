@@ -31,10 +31,10 @@
 下一步建议执行：
 
 ```text
-Task 2：首页
+Task 3：导航结构
 ```
 
-Task 2 只做首页基础 UI，不实现计时、数据库、通知、屎历或屎力坡。
+Task 3 只建立页面路由和占位页面，不实现计时、数据库、通知、屎历数据或屎力坡。
 
 ## 任务状态
 
@@ -42,3 +42,4 @@ Task 2 只做首页基础 UI，不实现计时、数据库、通知、屎历或�
 |---|---|---|
 | Task 0：项目准备与目录建立 | 已完成 | 已创建准备阶段目录、PRD、架构、任务、UI、数据、测试和注意事项文档 |
 | Task 1：创建 Android 空项目 | 已完成 | Android Studio Empty Activity Compose 项目已创建；App 显示名为“拉了”；`tasks` 和 `:app:assembleDebug` 均构建成功 |
+| Task 2：首页 | 已完成 | 已实现首页 MVP：标题、说明文案、快捷时长选择、开始/结束按钮和 Compose 内存状态；`:app:assembleDebug` 构建成功 |
