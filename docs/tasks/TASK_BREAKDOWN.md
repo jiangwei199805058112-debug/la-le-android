@@ -31,10 +31,10 @@
 下一步建议执行：
 
 ```text
-Task 4：计时页面基础 UI
+Task 5：计时逻辑
 ```
 
-Task 4 只做计时页面基础 UI，不实现数据库、通知、后台服务或真实保存。
+Task 5 只强化前台计时逻辑和提醒状态，不实现数据库、后台通知或真实保存。
 
 ## 任务状态
 
@@ -44,3 +44,4 @@ Task 4 只做计时页面基础 UI，不实现数据库、通知、后台服务�
 | Task 1：创建 Android 空项目 | 已完成 | Android Studio Empty Activity Compose 项目已创建；App 显示名为“拉了”；`tasks` 和 `:app:assembleDebug` 均构建成功 |
 | Task 2：首页 | 已完成 | 已实现首页 MVP：标题、说明文案、快捷时长选择、开始/结束按钮和 Compose 内存状态；`:app:assembleDebug` 构建成功 |
 | Task 3：导航结构 | 已完成 | 已新增 `LaLeApp`、`MainScaffold`、底部导航栏、屎历占位页和设置占位页；`:app:assembleDebug` 构建成功 |
+| Task 4：计时页面基础 UI | 已完成 | 已增强首页前台计时 UI：目标时长、已用时间、剩余时间、进度条和超时提示；`:app:assembleDebug` 构建成功 |

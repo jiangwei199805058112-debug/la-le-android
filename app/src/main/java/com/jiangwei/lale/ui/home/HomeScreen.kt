@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -27,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jiangwei.lale.ui.theme.LaLeTheme
 import kotlinx.coroutines.delay
+import kotlin.math.min
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
@@ -68,7 +71,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        ToiletSessionCard(
+        TimerStatusCard(
             isSessionActive = isSessionActive,
             selectedDurationMinutes = selectedDurationMinutes,
             elapsedSeconds = elapsedSeconds
@@ -160,13 +163,24 @@ private fun DurationButton(
 }
 
 @Composable
-fun ToiletSessionCard(
+fun TimerStatusCard(
     isSessionActive: Boolean,
     selectedDurationMinutes: Int,
     elapsedSeconds: Int,
     modifier: Modifier = Modifier
 ) {
-    ElevatedCard(modifier = modifier.fillMaxWidth()) {
+    val targetSeconds = selectedDurationMinutes * 60
+    val remainingSeconds = (targetSeconds - elapsedSeconds).coerceAtLeast(0)
+    val progress = min(
+        elapsedSeconds.toFloat() / targetSeconds.toFloat(),
+        1f
+    )
+    val isOvertime = isSessionActive && elapsedSeconds >= targetSeconds
+
+    ElevatedCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp)
+    ) {
         Column(
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -179,19 +193,50 @@ fun ToiletSessionCard(
                 text = "目标时长：$selectedDurationMinutes 分钟",
                 style = MaterialTheme.typography.bodyMedium
             )
-            Text(
-                text = if (isSessionActive) {
-                    "已经过：${formatElapsedTime(elapsedSeconds)}"
-                } else {
-                    "选择时长后点击开始。"
-                },
-                style = MaterialTheme.typography.bodyMedium
-            )
+            if (isSessionActive) {
+                Text(
+                    text = "已用时间：${formatDuration(elapsedSeconds)}",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = if (isOvertime) {
+                        "剩余时间：已超时"
+                    } else {
+                        "剩余时间：${formatDuration(remainingSeconds)}"
+                    },
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TimerProgressBar(progress = progress)
+                if (isOvertime) {
+                    Text(
+                        text = "该出来了，久蹲容易长痔疮。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            } else {
+                Text(
+                    text = "选择时长后点击开始。",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TimerProgressBar(progress = 0f)
+            }
         }
     }
 }
 
-private fun formatElapsedTime(totalSeconds: Int): String {
+@Composable
+fun TimerProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier
+) {
+    LinearProgressIndicator(
+        progress = { progress.coerceIn(0f, 1f) },
+        modifier = modifier.fillMaxWidth()
+    )
+}
+
+private fun formatDuration(totalSeconds: Int): String {
     val minutes = totalSeconds / 60
     val seconds = totalSeconds % 60
     return "%02d:%02d".format(minutes, seconds)
