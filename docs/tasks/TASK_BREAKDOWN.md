@@ -31,8 +31,14 @@
 下一步建议执行：
 
 ```text
-Task 1：创建 Android 空项目
+Task 2：首页
 ```
 
-Task 1 只做项目初始化，不实现首页、计时或数据库。
+Task 2 只做首页基础 UI，不实现计时、数据库、通知、屎历或屎力坡。
 
+## 任务状态
+
+| Task | 状态 | 说明 |
+|---|---|---|
+| Task 0：项目准备与目录建立 | 已完成 | 已创建准备阶段目录、PRD、架构、任务、UI、数据、测试和注意事项文档 |
+| Task 1：创建 Android 空项目 | 已完成 | Android Studio Empty Activity Compose 项目已创建；App 显示名为“拉了”；`tasks` 和 `:app:assembleDebug` 均构建成功 |
