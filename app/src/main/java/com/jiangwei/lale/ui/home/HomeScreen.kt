@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,18 +30,21 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jiangwei.lale.ui.theme.LaLeTheme
 import kotlinx.coroutines.delay
-import kotlin.math.min
 
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
-    var selectedDurationMinutes by rememberSaveable { mutableStateOf(10) }
-    var isSessionActive by rememberSaveable { mutableStateOf(false) }
-    var elapsedSeconds by rememberSaveable { mutableStateOf(0) }
+    var timerState by rememberSaveable(
+        stateSaver = ToiletTimerState.Saver
+    ) {
+        mutableStateOf(ToiletTimerState())
+    }
+    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    val timerUiState = timerState.toTimerUiState(nowMillis)
 
-    LaunchedEffect(isSessionActive) {
-        while (isSessionActive) {
+    LaunchedEffect(timerState.isSessionActive) {
+        while (timerState.isSessionActive) {
             delay(1000)
-            elapsedSeconds += 1
+            nowMillis = System.currentTimeMillis()
         }
     }
 
@@ -64,36 +68,35 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(32.dp))
 
         DurationSelector(
-            selectedDurationMinutes = selectedDurationMinutes,
-            enabled = !isSessionActive,
-            onDurationSelected = { selectedDurationMinutes = it }
+            selectedDurationMinutes = timerUiState.selectedDurationMinutes,
+            enabled = !timerUiState.isSessionActive,
+            onDurationSelected = { timerState = timerState.selectDuration(it) }
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
         TimerStatusCard(
-            isSessionActive = isSessionActive,
-            selectedDurationMinutes = selectedDurationMinutes,
-            elapsedSeconds = elapsedSeconds
+            timerUiState = timerUiState
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
         Button(
             onClick = {
-                if (isSessionActive) {
-                    isSessionActive = false
-                    elapsedSeconds = 0
+                val eventTimeMillis = System.currentTimeMillis()
+                nowMillis = eventTimeMillis
+
+                timerState = if (timerUiState.isSessionActive) {
+                    timerState.finish()
                 } else {
-                    isSessionActive = true
-                    elapsedSeconds = 0
+                    timerState.start(eventTimeMillis)
                 }
             },
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
         ) {
-            Text(text = if (isSessionActive) "我拉完了" else "开始拉屎")
+            Text(text = if (timerUiState.isSessionActive) "我拉完了" else "开始拉屎")
         }
     }
 }
@@ -164,19 +167,9 @@ private fun DurationButton(
 
 @Composable
 fun TimerStatusCard(
-    isSessionActive: Boolean,
-    selectedDurationMinutes: Int,
-    elapsedSeconds: Int,
+    timerUiState: TimerUiState,
     modifier: Modifier = Modifier
 ) {
-    val targetSeconds = selectedDurationMinutes * 60
-    val remainingSeconds = (targetSeconds - elapsedSeconds).coerceAtLeast(0)
-    val progress = min(
-        elapsedSeconds.toFloat() / targetSeconds.toFloat(),
-        1f
-    )
-    val isOvertime = isSessionActive && elapsedSeconds >= targetSeconds
-
     ElevatedCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp)
@@ -186,28 +179,28 @@ fun TimerStatusCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = if (isSessionActive) "正在拉" else "还没开始",
+                text = if (timerUiState.isSessionActive) "正在拉" else "还没开始",
                 style = MaterialTheme.typography.titleLarge
             )
             Text(
-                text = "目标时长：$selectedDurationMinutes 分钟",
+                text = "目标时长：${timerUiState.selectedDurationMinutes} 分钟",
                 style = MaterialTheme.typography.bodyMedium
             )
-            if (isSessionActive) {
+            if (timerUiState.isSessionActive) {
                 Text(
-                    text = "已用时间：${formatDuration(elapsedSeconds)}",
+                    text = "已用时间：${formatDuration(timerUiState.elapsedSeconds)}",
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = if (isOvertime) {
+                    text = if (timerUiState.isOvertime) {
                         "剩余时间：已超时"
                     } else {
-                        "剩余时间：${formatDuration(remainingSeconds)}"
+                        "剩余时间：${formatDuration(timerUiState.remainingSeconds)}"
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )
-                TimerProgressBar(progress = progress)
-                if (isOvertime) {
+                TimerProgressBar(progress = timerUiState.progress)
+                if (timerUiState.isOvertime) {
                     Text(
                         text = "该出来了，久蹲容易长痔疮。",
                         style = MaterialTheme.typography.bodyMedium,
@@ -234,12 +227,6 @@ fun TimerProgressBar(
         progress = { progress.coerceIn(0f, 1f) },
         modifier = modifier.fillMaxWidth()
     )
-}
-
-private fun formatDuration(totalSeconds: Int): String {
-    val minutes = totalSeconds / 60
-    val seconds = totalSeconds % 60
-    return "%02d:%02d".format(minutes, seconds)
 }
 
 @Preview(showBackground = true)
